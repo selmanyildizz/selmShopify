@@ -1,0 +1,102 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: shopify-backend
+
+  # Database - Dev: H2, Prod: PostgreSQL
+  datasource:
+    url: jdbc:h2:mem:shopifydb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+
+  # Redis (disable for dev if not installed)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+
+  cache:
+    type: simple  # Change to 'redis' in production
+
+  # Jackson
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: Europe/Istanbul
+
+# JWT
+app:
+  jwt:
+    secret: shopify-app-super-secret-key-must-be-at-least-256-bits-long-for-hs256
+    expiration: 86400000  # 24 hours in ms
+    refresh-expiration: 604800000  # 7 days
+
+  # Shopify API
+  shopify:
+    api-key: ${SHOPIFY_API_KEY:your-api-key}
+    api-secret: ${SHOPIFY_API_SECRET:your-api-secret}
+    store-domain: ${SHOPIFY_STORE_DOMAIN:your-store.myshopify.com}
+    api-version: 2024-01
+    webhook-secret: ${SHOPIFY_WEBHOOK_SECRET:your-webhook-secret}
+
+  # CORS
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://localhost:3000
+      - https://yourdomain.com
+
+# Logging
+logging:
+  level:
+    com.shopifyapp: DEBUG
+    org.springframework.security: INFO
+
+# Swagger
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+---
+# Production profile
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:shopifydb}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:password}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  cache:
+    type: redis
